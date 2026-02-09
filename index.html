@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Zombie Game 2D</title>
+<style>
+  body {
+    margin: 0;
+    background: #111;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+  }
+
+  #menu button {
+    margin: 5px;
+    padding: 10px;
+    cursor: pointer;
+  }
+
+  canvas {
+    background: #222;
+    display: none;
+    margin: auto;
+  }
+</style>
+</head>
+<body>
+
+<h2>اختر الشخصية</h2>
+<div id="menu">
+  <button onclick="selectPlayer(1)">
+    <img src="player1.png" width="60"><br>شخصية 1
+  </button>
+  <button onclick="selectPlayer(2)">
+    <img src="player2.png" width="60"><br>شخصية 2
+  </button>
+  <button onclick="selectPlayer(3)">
+    <img src="player3.png" width="60"><br>شخصية 3
+  </button>
+
+  <h2>اختر li ra7 y7wik</h2>
+  <button onclick="selectZombie(1)">
+    <img src="zombie1.png" width="60">
+  </button>
+  <button onclick="selectZombie(2)">
+    <img src="zombie2.png" width="60">
+  </button>
+  <button onclick="selectZombie(3)">
+    <img src="zombie3.png" width="60">
+  </button>
+</div>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let playerImg = new Image();
+let zombieImg = new Image();
+let shootSound, dieSound;
+
+let bullets = [];
+let zombieAlive = true;
+
+const player = { x: 50, y: 170 };
+const zombie = { x: 450, y: 170 };
+
+function selectPlayer(n) {
+  playerImg.src = `player${n}.png`;
+  shootSound = new Audio(`shoot${n}.mp3`);
+  checkStart();
+}
+
+function selectZombie(n) {
+  zombieImg.src = `zombie${n}.png`;
+  dieSound = new Audio(`die${n}.mp3`);
+  checkStart();
+}
+
+function checkStart() {
+  if (playerImg.src && zombieImg.src) {
+    document.getElementById("menu").style.display = "none";
+    canvas.style.display = "block";
+    requestAnimationFrame(gameLoop);
+  }
+}
+
+document.addEventListener("click", () => {
+  if (!zombieAlive) return;
+
+  bullets.push({ x: player.x + 40, y: player.y + 20 });
+  shootSound.play();
+});
+
+function gameLoop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.drawImage(playerImg, player.x, player.y, 50, 50);
+
+  if (zombieAlive) {
+    ctx.drawImage(zombieImg, zombie.x, zombie.y, 50, 50);
+  }
+
+  bullets.forEach((b, i) => {
+    b.x += 5;
+    ctx.fillStyle = "yellow";
+    ctx.fillRect(b.x, b.y, 5, 3);
+
+    if (zombieAlive && b.x > zombie.x) {
+      zombieAlive = false;
+      dieSound.play();
+      bullets.splice(i, 1);
+    }
+  });
+
+  requestAnimationFrame(gameLoop);
+}
+</script>
+
+</body>
+</html>
